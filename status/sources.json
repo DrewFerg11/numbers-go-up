@@ -1,38 +1,38 @@
 {
-  "generated_at": "2026-12-15T02:20:49Z",
+  "generated_at": "2026-12-16T02:30:11Z",
   "sources": [
     {
       "plugin": "abacus",
       "status": "ok",
-      "checked_at": "2026-12-15T02:20:25Z",
+      "checked_at": "2026-12-16T02:30:00Z",
       "exit_code": 0,
       "azure_ip_caveat": false
     },
     {
       "plugin": "github",
       "status": "ok",
-      "checked_at": "2026-12-15T02:20:37Z",
+      "checked_at": "2026-12-16T02:29:59Z",
       "exit_code": 0,
       "azure_ip_caveat": false
     },
     {
       "plugin": "makerworld",
       "status": "ok",
-      "checked_at": "2026-12-15T02:20:28Z",
+      "checked_at": "2026-12-16T02:29:56Z",
       "exit_code": 0,
       "azure_ip_caveat": true
     },
     {
       "plugin": "tiktok",
       "status": "ok",
-      "checked_at": "2026-12-15T02:20:29Z",
+      "checked_at": "2026-12-16T02:29:55Z",
       "exit_code": 0,
       "azure_ip_caveat": true
     },
     {
       "plugin": "youtube",
       "status": "ok",
-      "checked_at": "2026-12-15T02:20:26Z",
+      "checked_at": "2026-12-16T02:29:59Z",
       "exit_code": 0,
       "azure_ip_caveat": false
     }
