@@ -7,6 +7,9 @@ on:
   # Lets release.yml gate the release build on this same job, so the tagged
   # commit is tested rather than trusting main to already be green.
   workflow_call:
+  # Lets deps-relock.yml test the lock commit it pushes to a Dependabot
+  # branch (a GITHUB_TOKEN push doesn't fire pull_request).
+  workflow_dispatch:
 
 permissions:
   contents: read

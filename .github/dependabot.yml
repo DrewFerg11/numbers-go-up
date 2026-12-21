@@ -1,13 +1,20 @@
 version: 2
+# Grouping: each ecosystem gets one weekly PR for its minor/patch bumps
+# instead of one PR per package. Major bumps stay as their own PRs so a
+# breaking upgrade can't hold the routine ones hostage. A dependency joins
+# the first group it matches, so the must-move-together groups come first.
+#
+# Runtime pip PRs only touch requirements.txt; deps-relock.yml regenerates
+# the locks derived from it (requirements-dev.txt, docs/requirements.txt).
 updates:
   - package-ecosystem: pip
     directory: "/"
     schedule:
       interval: weekly
-    # requirements.txt is hash-locked and pydantic pins an exact
-    # pydantic-core (and fastapi/starlette move together), so these must
-    # land in one PR or the lock can't resolve.
     groups:
+      # requirements.txt is hash-locked and pydantic pins an exact
+      # pydantic-core (and fastapi/starlette move together), so these must
+      # land in one PR or the lock can't resolve -- majors included.
       web-stack:
         applies-to: version-updates
         patterns:
@@ -22,12 +29,19 @@ updates:
           - "starlette"
           - "pydantic*"
           - "uvicorn"
+      python:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+      python-security:
+        applies-to: security-updates
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
       interval: weekly
-    # The init/autobuild/analyze sub-actions must run the same version.
     groups:
+      # The init/autobuild/analyze sub-actions must run the same version.
       codeql-action:
         applies-to: version-updates
         patterns:
@@ -36,6 +50,10 @@ updates:
         applies-to: security-updates
         patterns:
           - "github/codeql-action*"
+      actions:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
   - package-ecosystem: docker
     directory: "/"
     schedule:
@@ -49,3 +67,8 @@ updates:
     ignore:
       - dependency-name: mkdocs
         versions: [">=2"]
+    groups:
+      docs:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
