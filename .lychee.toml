@@ -7,6 +7,13 @@
 
 scheme = ["https", "http"]
 
+# MkDocs builds 404.html with root-relative links (/numbers-go-up/...) so it
+# renders at any missing URL; every other page uses relative ones. lychee
+# can't resolve those against local files and errors on each, even with
+# `scheme` above. Its external links (header/footer) are the same as on every
+# other page, so nothing is lost by skipping it.
+exclude_path = ['site/404.html']
+
 # Localhost, RFC1918 addresses and the like appear in config examples and
 # are meant to be placeholders, not reachable URLs.
 exclude_all_private = true
