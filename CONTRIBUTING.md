@@ -160,8 +160,8 @@ it when regenerating.) Regenerate the later locks after the earlier ones:
 `requirements-dev.in` includes `requirements.txt`, so the dev lock repeats
 the runtime pins, and the docs lock is constrained to them (`-c`) so the
 docs build installs the same versions the image ships. `scripts/check_locks.py`
-runs in CI and fails if the dev lock's runtime pins differ from
-`requirements.txt`.
+runs in CI and fails if the dev lock's runtime pins, or any docs pin shared
+with the runtime lock, differ from `requirements.txt`.
 
 Dependabot only rewrites the file holding the pin it bumps, so a runtime
 bump (`requirements.txt` only) leaves the derived locks behind.
