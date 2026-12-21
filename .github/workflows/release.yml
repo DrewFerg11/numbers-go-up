@@ -243,9 +243,15 @@ jobs:
           images: |
             ${{ env.IMAGE }}
             ${{ vars.DOCKERHUB_IMAGE != '' && format('docker.io/{0}', vars.DOCKERHUB_IMAGE) || '' }}
+          # A pre-release tag (v1.0.0-rc.1) only ever produces its full
+          # version: metadata-action skips the {{major}} / {{major}}.{{minor}}
+          # patterns and `latest` for it. The bare major tag (#60) is off for
+          # v0.* (SemVer allows breaking changes there, so a floating `0`
+          # would be a trap); from v1.0.0 on, `1` means "latest 1.x".
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
+            type=semver,pattern={{major}},enable=${{ !startsWith(github.ref, 'refs/tags/v0.') }}
           flavor: |
             latest=auto
 

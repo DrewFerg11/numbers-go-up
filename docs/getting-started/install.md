@@ -24,6 +24,21 @@ rotates logs, and sets up the bind mounts below. It also has `build: .`, so
 Compose can build the image from the checkout instead. Step 5 pulls the
 published image first, so you run the release rather than a local build.
 
+!!! tip "Which image tag to run"
+    Every release is published under several tags, all pointing at the same
+    image:
+
+    | Tag | Moves to | Use it when |
+    |---|---|---|
+    | `1` | the newest `1.x.y` | you want updates without breaking changes |
+    | `1.0` | the newest `1.0.y` | you want bug fixes only |
+    | `1.0.0` | nothing; it never moves | you upgrade by hand |
+    | `latest` | the newest stable release, across majors | you accept a future `2.0` |
+
+    Release candidates (`1.1.0-rc.1`) only get their own exact tag, so none
+    of the tags above ever point at one. To pin, change the `image:` line in
+    `docker-compose.yml`, for example to `ghcr.io/drewferg11/numbers-go-up:1`.
+
 ## 2. Create the folders
 
 ```sh
