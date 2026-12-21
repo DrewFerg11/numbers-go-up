@@ -62,9 +62,17 @@ jobs:
         # Same commands as CONTRIBUTING.md, minus requirements.txt itself
         # (Dependabot already wrote that one) and ci-requirements.txt (it
         # shares no packages with the runtime lock).
+        #
+        # The docs lock also gets every runtime pin as an exact
+        # --upgrade-package. -c alone only constrains a package under the
+        # runtime lock's own markers: tzdata is pinned there for win32 only,
+        # so the docs lock (which needs it everywhere, via python-dateutil)
+        # kept its stale non-win32 pin and check_locks.py went red (#241).
         run: |
           uv pip compile requirements-dev.in --universal --generate-hashes --python-version 3.12 --no-build -o requirements-dev.txt
-          uv pip compile docs/requirements.in -c requirements.txt --universal --generate-hashes --python-version 3.12 --no-build -o docs/requirements.txt
+          RUNTIME_PINS=$(grep -oE '^[A-Za-z0-9._-]+==[^ ;\]+' requirements.txt \
+            | awk -F'==' '!seen[tolower($1)]++ {printf "-P %s ", $0}')
+          uv pip compile docs/requirements.in -c requirements.txt --universal --generate-hashes --python-version 3.12 --no-build $RUNTIME_PINS -o docs/requirements.txt
 
       - name: Commit, push, and re-run tests
         env:
