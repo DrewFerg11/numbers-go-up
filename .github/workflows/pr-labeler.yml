@@ -11,15 +11,19 @@
 # - Detects breaking changes (`feat!:` / `fix!:` / a `BREAKING CHANGE` footer)
 #   and adds a `breaking` label alongside the type label.
 #
-# Uses pull_request_target so PRs from forks still get a write-scoped token
-# (a plain pull_request token is read-only on forks). We only read the PR
-# title and body for string matching and never check out or run PR code,
-# so this is safe.
+# Uses pull_request, not pull_request_target: GitHub now blocks
+# pull_request_target on public repos by default (every run since
+# 2026-12-03 was a startup_failure). Same-repo PRs get the write-scoped
+# token below. Dependabot runs start read-only like fork runs; the explicit
+# `permissions:` block is what raises them to pull-requests: write. PRs whose
+# head is in any fork (an outside contributor's or the maintainer's own)
+# only ever get a read-only token, so the job skips them rather than going
+# red, and those are labeled by hand.
 
 name: CI / Labeler
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened, synchronize]
 
 permissions:
@@ -32,6 +36,7 @@ concurrency:
 
 jobs:
   label:
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - name: Apply labels from title prefix
