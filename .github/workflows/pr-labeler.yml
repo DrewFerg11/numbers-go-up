@@ -13,10 +13,12 @@
 #
 # Uses pull_request, not pull_request_target: GitHub now blocks
 # pull_request_target on public repos by default (every run since
-# 2026-12-03 was a startup_failure). Same-repo and Dependabot PRs get the
-# write-scoped token below; PRs from forks only ever get a read-only token,
-# so the job skips them (rather than going red) and a maintainer labels
-# those by hand.
+# 2026-12-03 was a startup_failure). Same-repo PRs get the write-scoped
+# token below. Dependabot runs start read-only like fork runs; the explicit
+# `permissions:` block is what raises them to pull-requests: write. PRs whose
+# head is in any fork (an outside contributor's or the maintainer's own)
+# only ever get a read-only token, so the job skips them rather than going
+# red, and those are labeled by hand.
 
 name: CI / Labeler
 
