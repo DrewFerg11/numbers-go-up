@@ -145,7 +145,7 @@ sources; the `.txt` files are generated, never hand-edited:
 |---|---|---|
 | `requirements.txt` | `pyproject.toml` `[project.dependencies]` | Dockerfile, every workflow |
 | `requirements-dev.txt` | `requirements-dev.in` (`-r requirements.txt` + ruff, pytest) | `ci-test`, `sources-canary`, release stats |
-| `ci-requirements.txt` | `ci-requirements.in` (setuptools-scm) | the build/authorize jobs that hold `packages: write` |
+| `ci-requirements.txt` | `ci-requirements.in` (setuptools-scm, uv) | the jobs that hold a write-scoped token (build/authorize, `deps-relock`) |
 | `docs/requirements.txt` | `docs/requirements.in` (mkdocs, material) | the docs workflows |
 
 ```sh
@@ -163,9 +163,13 @@ docs build installs the same versions the image ships. `scripts/check_locks.py`
 runs in CI and fails if the dev lock's runtime pins differ from
 `requirements.txt`.
 
-Dependabot bumps one pin at a time, so a PR that changes a shared package
-(`requirements.txt` only) will fail that check or the install: regenerate the
-affected locks on its branch with the commands above and push the result.
+Dependabot only rewrites the file holding the pin it bumps, so a runtime
+bump (`requirements.txt` only) leaves the derived locks behind.
+`deps-relock.yml` handles that automatically: on a Dependabot PR it
+regenerates `requirements-dev.txt` and `docs/requirements.txt` with the
+commands above, pushes the result to the branch, and re-runs CI / Test. If
+it can't (a PR from before it existed, or it failed), regenerate the
+affected locks on the branch by hand and push.
 Don't re-add lines by hand; the point of the `.in` files is that `uv`
 emits everything, including `colorama` and the runtime pins in the dev lock.
 

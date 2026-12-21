@@ -1,0 +1,82 @@
+# Regenerates the derived hashed locks on Dependabot PRs.
+#
+# Dependabot bumps requirements.txt (or docs/requirements.in/.txt) but never
+# recompiles the locks derived from it: requirements-dev.txt repeats the
+# runtime pins, and docs/requirements.txt is constrained to them. Every
+# runtime bump therefore failed check_locks.py until someone ran uv on the
+# branch by hand (CONTRIBUTING.md, "Updating the locks"). This job runs those
+# same commands and pushes the result back to the Dependabot branch.
+#
+# A push made with GITHUB_TOKEN doesn't trigger workflows, so the relock
+# commit would otherwise sit there untested. The job dispatches CI / Test on
+# the branch explicitly (workflow_dispatch is the exception to that rule),
+# and its checks attach to the new head commit on the PR.
+#
+# After this pushes, Dependabot treats the branch as edited and stops
+# rebasing it; comment `@dependabot recreate` on the PR to start over.
+#
+# Safety: runs only for Dependabot's own same-repo branches, never checks out
+# or runs anything but uv, and resolves with --no-build so no dependency's
+# build backend executes while the token can write. uv comes from the hashed
+# ci-requirements.txt like every other tool in a write-scoped job.
+
+name: CI / Dependabot relock
+
+on:
+  pull_request:
+    paths:
+      - requirements.txt
+      - requirements-dev.in
+      - docs/requirements.in
+      - docs/requirements.txt
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deps-relock-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  relock:
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # push the regenerated locks to the Dependabot branch
+      actions: write    # dispatch CI / Test on the new commit
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        run: pip install --require-hashes -r ci-requirements.txt
+
+      - name: Regenerate derived locks
+        # Same commands as CONTRIBUTING.md, minus requirements.txt itself
+        # (Dependabot already wrote that one) and ci-requirements.txt (it
+        # shares no packages with the runtime lock).
+        run: |
+          uv pip compile requirements-dev.in --universal --generate-hashes --python-version 3.12 --no-build -o requirements-dev.txt
+          uv pip compile docs/requirements.in -c requirements.txt --universal --generate-hashes --python-version 3.12 --no-build -o docs/requirements.txt
+
+      - name: Commit, push, and re-run tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if git diff --quiet; then
+            echo "Derived locks already in sync; nothing to push."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Regenerate derived locks"
+          git push origin "HEAD:${HEAD_REF}"
+          gh workflow run ci-test.yml --ref "$HEAD_REF"
