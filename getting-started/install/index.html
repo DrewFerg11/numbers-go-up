@@ -1215,6 +1215,45 @@ at the repo root is the supported way to run it. It names the published
 rotates logs, and sets up the bind mounts below. It also has <code>build: .</code>, so
 Compose can build the image from the checkout instead. Step 5 pulls the
 published image first, so you run the release rather than a local build.</p>
+<div class="admonition tip">
+<p class="admonition-title">Which image tag to run</p>
+<p>Every release is published under several tags, all pointing at the same
+image:</p>
+<table>
+<thead>
+<tr>
+<th>Tag</th>
+<th>Moves to</th>
+<th>Use it when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1</code></td>
+<td>the newest <code>1.x.y</code></td>
+<td>you want updates without breaking changes</td>
+</tr>
+<tr>
+<td><code>1.0</code></td>
+<td>the newest <code>1.0.y</code></td>
+<td>you want bug fixes only</td>
+</tr>
+<tr>
+<td><code>1.0.0</code></td>
+<td>nothing; it never moves</td>
+<td>you upgrade by hand</td>
+</tr>
+<tr>
+<td><code>latest</code></td>
+<td>the newest stable release, across majors</td>
+<td>you accept a future <code>2.0</code></td>
+</tr>
+</tbody>
+</table>
+<p>Release candidates (<code>1.1.0-rc.1</code>) only get their own exact tag, so none
+of the tags above ever point at one. To pin, change the <code>image:</code> line in
+<code>docker-compose.yml</code>, for example to <code>ghcr.io/drewferg11/numbers-go-up:1</code>.</p>
+</div>
 <h2 id="2-create-the-folders">2. Create the folders<a class="headerlink" href="#2-create-the-folders" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>data<span class="w"> </span>config<span class="w"> </span>user-plugins
 </code></pre></div>
